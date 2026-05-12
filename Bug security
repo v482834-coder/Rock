@@ -1,0 +1,39 @@
+import os
+from crewai import Agent, Task, Crew, Process
+
+# अपनी API Key यहाँ डालें
+os.environ["GOOGLE_API_KEY"] = "YOUR_GEMINI_API_KEY"
+
+# 1. प्रोग्रामर एजेंट: जो कोड लिखेगा
+programmer = Agent(
+  role='Senior Python Developer',
+  goal='Create functional and profitable web tools in Python',
+  backstory='You are an expert coder who knows how to build small, useful web applications that people want to use.',
+  verbose=True,
+  allow_delegation=False
+)
+
+# 2. मैनेजर एजेंट: जो काम की जांच करेगा और उसे 'इनकम' के नजरिए से देखेगा
+manager = Agent(
+  role='Product Manager',
+  goal='Ensure the tools are bug-free and optimized for users',
+  backstory='You focus on user experience and making sure the final product can generate revenue through ads or subscriptions.',
+  verbose=True
+)
+
+# कार्य (Task) परिभाषित करें
+create_tool = Task(
+  description='Build a simple web-based "Unit Converter" tool using Streamlit library.',
+  agent=programmer,
+  expected_output='A complete Python file (app.py) containing the code for the tool.'
+)
+
+# टीम (Crew) को काम पर लगाएं
+my_site_crew = Crew(
+  agents=[programmer, manager],
+  tasks=[create_tool],
+  process=Process.sequential
+)
+
+result = my_site_crew.start()
+print(result)
